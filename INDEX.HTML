@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id" data-x="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Blending Bahan Bakar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0e161b;--panel:#16222a;--panel2:#1c2b35;--ink:#eaf2f0;--mute:#8fa5ad;--line:#2a3d48;--acc:#3fbf9b;--onacc:#06241c;--fame:#eaa93a;--hvo:#3fbf9b;--b0:#9a6340;--bad:#ff7b6b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef3f2;--panel:#fff;--panel2:#e6eeec;--ink:#12242b;--mute:#5a7079;--line:#cfdcd9;--acc:#0e8a6a;--onacc:#fff;--fame:#c98512;--hvo:#0e8a6a;--b0:#8a5230;--bad:#c4382a;color-scheme:light}}
+:root[data-theme="light"]{--bg:#eef3f2;--panel:#fff;--panel2:#e6eeec;--ink:#12242b;--mute:#5a7079;--line:#cfdcd9;--acc:#0e8a6a;--onacc:#fff;--fame:#c98512;--hvo:#0e8a6a;--b0:#8a5230;--bad:#c4382a;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e161b;--panel:#16222a;--panel2:#1c2b35;--ink:#eaf2f0;--mute:#8fa5ad;--line:#2a3d48;--acc:#3fbf9b;--onacc:#06241c;--fame:#eaa93a;--hvo:#3fbf9b;--b0:#9a6340;--bad:#ff7b6b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mute);max-width:46ch}
+button,select,input{font:inherit;color:inherit}
+.ghost{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--mute);cursor:pointer;white-space:nowrap;font-weight:600}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{margin:0 0 12px;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:14px}
+input,select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;width:100%}
+.in-s{width:130px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600;font-size:14px}
+tfoot td{font-weight:800;border-bottom:0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+.big{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.big small{font-size:16px;font-weight:400;color:var(--mute);margin-left:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pair div{background:var(--panel2);border-radius:12px;padding:12px}.pair span{display:block;color:var(--mute);font-size:13px}.pair b{font-size:22px}
+.flask{display:flex;flex-direction:column;align-items:center}
+.vessel{position:relative;width:170px;height:260px;border:3px solid var(--mute);border-top:0;border-radius:0 0 46px 46px;overflow:hidden;display:flex;flex-direction:column-reverse;background:var(--panel2)}
+.vessel i{display:block;transition:height .6s cubic-bezier(.2,.8,.2,1);min-height:0;position:relative}
+.vessel i::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.55)}
+.legend{margin-top:14px;display:grid;gap:4px;width:100%}.legend div{display:flex;justify-content:space-between}
+.ok{color:var(--acc);font-weight:600}.warn{color:var(--bad);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.scroll{overflow-x:auto}
+td input{text-align:right;width:84px;padding:6px 8px}td input.d{width:140px;text-align:left}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+dl{margin:0;display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:0}dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.vessel i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Kalkulator Blending<br>Bahan Bakar</h1><p>Pilih kode campuran dan volume, takaran FAME, HVO, dan B0 langsung terhitung.</p></div>
+ <button class="ghost" id="theme" aria-label="Ganti tema">Tema</button>
+</header>
+<nav role="tablist" id="tabs"></nav>
+
+<section id="t-hitung">
+ <div class="grid">
+  <div class="card">
+   <h2>Takaran campuran</h2>
+   <div class="chips" id="chips"></div>
+   <div class="row"><label>Target volume (Liter)<input id="vol" type="number" min="0" step="0.5" value="2" class="in-s"></label></div>
+   <div class="scroll"><table><thead><tr><th>Komponen</th><th>Rasio</th><th>Liter</th><th>mL</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+   <div class="pair"><div><span>Putaran stirrer</span><b id="rpm"></b></div><div><span>Durasi blending</span><b id="dur"></b></div></div>
+  </div>
+  <div class="card flask"><h2 style="align-self:flex-start">Komposisi visual</h2><div class="vessel" id="vs"></div><div class="legend" id="lg"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>Hitung campuran maksimal dari sisa stok</h2>
+  <div class="row">
+   <label>Kode campuran<select id="sc"></select></label>
+   <label>Komponen acuan stok<select id="sk"><option>FAME</option><option selected>HVO</option><option>B0</option></select></label>
+   <label>Stok tersedia (mL)<input id="ss" type="number" min="0" value="300"></label>
+  </div>
+  <div class="big" id="smax"></div>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Komponen</th><th>Rasio</th><th>Liter</th><th>mL</th></tr></thead><tbody id="sb"></tbody></table></div>
+ </div>
+</section>
+
+<section id="t-ref" hidden>
+ <div class="card"><h2>Tabel referensi cepat 1 L sampai 5 L</h2><p class="note">Format takaran: FAME / HVO / B0 dalam mL. Ikut berubah bila komposisi diubah.</p><div class="scroll"><table id="rt"></table></div></div>
+</section>
+
+<section id="t-master" hidden>
+ <div class="card"><h2>Master komposisi persentase</h2><p class="note">Ubah angka persen, seluruh perhitungan menyesuaikan. Perubahan tersimpan di perangkat ini.</p>
+  <div class="scroll"><table id="mt"></table></div>
+  <div class="tools"><button class="ghost" id="reset">Kembalikan ke bawaan</button></div></div>
+</section>
+
+<section id="t-log" hidden>
+ <div class="card"><h2>Log harian preparasi blending</h2><p class="note">Takaran mL, putaran, dan durasi terisi otomatis dari kode dan volume.</p>
+  <div class="scroll"><table id="lt"></table></div>
+  <div class="tools"><button class="ghost" id="addrow">Tambah baris</button><button class="ghost" id="csv">Unduh CSV</button></div></div>
+</section>
+
+<section id="t-mesin" hidden>
+ <div class="card"><h2>Spesifikasi mesin uji dan dynamometer</h2><dl>
+  <dt>Tipe mesin</dt><dd>Toyota 2KD-FTV (4-silinder segaris, turbocharger, common-rail diesel)</dd>
+  <dt>Kapasitas silinder</dt><dd>2.494 cc (2,5 liter)</dd>
+  <dt>Bore × stroke</dt><dd>92,0 mm × 93,8 mm</dd>
+  <dt>Rasio kompresi</dt><dd>18,5 : 1</dd>
+  <dt>Dynamometer</dt><dd>Iquetech Eddy Current Dynamometer</dd>
+  <dt>Combustion analyzer</dt><dd>AVL / Kistler KiBox Cockpit</dd>
+  <dt>Kondisi beban uji</dt><dd>Full load (100% throttle)</dd>
+  <dt>Variasi putaran mesin</dt><dd>1.250 sampai 2.250 RPM, interval 250 RPM</dd>
+  <dt>Standar blending 5 L</dt><dd>1.200 RPM selama 30 menit (overhead stirrer JJ-1A)</dd>
+  <dt>Standar blending 2 L</dt><dd>950 RPM selama 15 menit (overhead stirrer JJ-1A)</dd></dl></div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),K=['FAME','HVO','B0'],COL=['var(--fame)','var(--hvo)','var(--b0)'];
+const DEF={B50D5:[.5,.05,.45],B50D10:[.5,.1,.4],B50D15:[.5,.15,.35],B50D20:[.5,.2,.3],B100D5:[.95,.05,0],B100D10:[.9,.1,0],B100D15:[.85,.15,0],B100D20:[.8,.2,0]};
+const DLOG=[{d:'2026-12-01',c:'B50D20',v:2},{d:'2026-12-01',c:'B100D5',v:2}];
+const ld=(k,f)=>{try{const x=localStorage.getItem(k);return x?JSON.parse(x):f}catch(e){return f}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let M=ld('mix',JSON.parse(JSON.stringify(DEF))),LOG=ld('log',DLOG),code=Object.keys(M)[0];
+const f=(n,d=2)=>(+(+n).toFixed(d)).toLocaleString('id-ID',{maximumFractionDigits:d});
+const pct=v=>f(v*100,1)+'%';
+const rec=v=>v<=2.5?[950,15]:v<=4?[1050,20]:[1200,30];
+
+// tabs
+const T=[['hitung','Kalkulator'],['ref','Tabel 1–5 L'],['master','Komposisi'],['log','Log harian'],['mesin','Mesin uji']];
+$('#tabs').innerHTML=T.map(([k,n],i)=>`<button role="tab" data-k="${k}" aria-selected="${!i}">${n}</button>`).join('');
+function show(k){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+ T.forEach(([x])=>$('#t-'+x).hidden=x!==k);({hitung:calc,ref:ref,master:master,log:log}[k]||(()=>{}))()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+
+// kalkulator
+function chips(){$('#chips').innerHTML=Object.keys(M).map(c=>`<button class="chip" aria-pressed="${c===code}" data-c="${c}">${c}</button>`).join('');
+ const o=Object.keys(M).map(c=>`<option>${c}</option>`).join(''),cur=$('#sc').value;$('#sc').innerHTML=o;$('#sc').value=M[cur]?cur:'B100D5'in M?'B100D5':Object.keys(M)[0]}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){code=b.dataset.c;calc()}};
+function calc(){if(!M[code])code=Object.keys(M)[0];chips();
+ const v=Math.max(0,+$('#vol').value||0),r=M[code],[rp,du]=rec(v);
+ $('#tb').innerHTML=K.map((n,i)=>`<tr><td><span class="dot" style="background:${COL[i]}"></span>${n}</td><td>${pct(r[i])}</td><td>${f(r[i]*v,3)}</td><td><b>${f(r[i]*v*1000,0)}</b></td></tr>`).join('');
+ const s=r.reduce((a,b)=>a+b,0);
+ $('#tf').innerHTML=`<tr><td>Total</td><td class="${Math.abs(s-1)<1e-4?'ok':'warn'}">${pct(s)}</td><td>${f(s*v,3)}</td><td>${f(s*v*1000,0)}</td></tr>`;
+ $('#rpm').textContent=f(rp,0)+' RPM';$('#dur').textContent=du+' menit';
+ $('#vs').innerHTML=K.map((n,i)=>`<i style="height:${r[i]*100}%;background:${COL[i]}" title="${n}"></i>`).reverse().join('');
+ $('#lg').innerHTML=K.map((n,i)=>`<div><span><span class="dot" style="background:${COL[i]}"></span>${n}</span><b>${f(r[i]*v*1000,0)} mL</b></div>`).join('');
+ stok()}
+function stok(){const r=M[$('#sc').value]||M[code],i=K.indexOf($('#sk').value),st=+$('#ss').value||0,l=r[i]>0?st/1000/r[i]:0;
+ $('#smax').innerHTML=l?`${f(l,3)}<small>Liter campuran maksimal ${$('#sc').value}</small>`:`0<small>${$('#sk').value} tidak ada dalam ${$('#sc').value}, pilih komponen lain</small>`;
+ $('#sb').innerHTML=K.map((n,j)=>`<tr><td><span class="dot" style="background:${COL[j]}"></span>${n}</td><td>${pct(r[j])}</td><td>${f(r[j]*l,3)}</td><td><b>${f(r[j]*l*1000,0)}</b></td></tr>`).join('')}
+['#vol'].forEach(s=>$(s).oninput=calc);['#sc','#sk','#ss'].forEach(s=>$(s).oninput=stok);
+
+// referensi
+function ref(){$('#rt').innerHTML='<thead><tr><th>Kode</th><th>FAME</th><th>HVO</th><th>B0</th>'+[1,2,3,4,5].map(l=>`<th>${l} L</th>`).join('')+'</tr></thead><tbody>'+
+ Object.entries(M).map(([c,r])=>`<tr><td><b>${c}</b></td>${r.map(pct).map(x=>`<td>${x}</td>`).join('')}${[1,2,3,4,5].map(l=>`<td>${r.map(x=>f(x*l*1000,0)).join(' / ')}</td>`).join('')}</tr>`).join('')+'</tbody>'}
+
+// master
+function master(){const cs=Object.keys(M);
+ $('#mt').innerHTML='<thead><tr><th>Komposisi (%)</th>'+cs.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+
+ K.map((n,i)=>`<tr><td><span class="dot" style="background:${COL[i]}"></span>${n}</td>${cs.map(c=>`<td><input type="number" step="0.5" min="0" max="100" data-c="${c}" data-i="${i}" value="${+(M[c][i]*100).toFixed(2)}" aria-label="${n} ${c}"></td>`).join('')}</tr>`).join('')+
+ '</tbody><tfoot><tr><td>Total</td>'+cs.map(c=>`<td data-t="${c}"></td>`).join('')+'</tr></tfoot>';tot()}
+function tot(){Object.keys(M).forEach(c=>{const s=M[c].reduce((a,b)=>a+b,0),e=document.querySelector(`[data-t="${c}"]`),ok=Math.abs(s-1)<1e-4;if(e){e.className=ok?'ok':'warn';e.textContent=ok?'100% OK':f(s*100,1)+'% Cek'}})}
+$('#mt').oninput=e=>{const t=e.target;if(t.dataset.c){M[t.dataset.c][+t.dataset.i]=(+t.value||0)/100;sv('mix',M);tot()}};
+$('#reset').onclick=()=>{M=JSON.parse(JSON.stringify(DEF));sv('mix',M);master()};
+
+// log
+function log(){const cs=Object.keys(M),o=c=>cs.map(x=>`<option${x===c?' selected':''}>${x}</option>`).join('');
+ $('#lt').innerHTML='<thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Volume (L)</th><th>FAME (mL)</th><th>HVO (mL)</th><th>B0 (mL)</th><th>Mixer</th><th></th></tr></thead><tbody>'+
+ LOG.map((x,n)=>{const r=M[x.c],v=+x.v||0,[rp,du]=rec(v);return `<tr><td>${n+1}</td><td><input class="d" type="date" data-n="${n}" data-f="d" value="${x.d||''}"></td><td><select data-n="${n}" data-f="c"><option value=""></option>${o(x.c)}</select></td><td><input type="number" min="0" step="0.5" data-n="${n}" data-f="v" value="${x.v??''}"></td>${r&&v?r.map(p=>`<td>${f(p*v*1000,0)}</td>`).join(''):'<td></td><td></td><td></td>'}<td>${r&&v?rp+' RPM / '+du+' menit':''}</td><td><button class="ghost" data-del="${n}" aria-label="Hapus baris ${n+1}">Hapus</button></td></tr>`}).join('')+'</tbody>'}
+function logFocus(e){const t=e.target;if(t.dataset.f){LOG[+t.dataset.n][t.dataset.f]=t.value;sv('log',LOG);if(t.dataset.f!=='d')log()}}
+$('#lt').onchange=logFocus;
+$('#lt').onclick=e=>{const b=e.target.closest('[data-del]');if(b){LOG.splice(+b.dataset.del,1);sv('log',LOG);log()}};
+$('#addrow').onclick=()=>{LOG.push({d:new Date().toISOString().slice(0,10),c:'',v:''});sv('log',LOG);log()};
+$('#csv').onclick=()=>{const h='No,Tanggal,Kode,Volume (L),FAME (mL),HVO (mL),B0 (mL),Mixer\n',b=LOG.map((x,n)=>{const r=M[x.c],v=+x.v||0,[rp,du]=rec(v);return [n+1,x.d,x.c,x.v,...(r&&v?r.map(p=>Math.round(p*v*1000)):['','','']),r&&v?`${rp} RPM / ${du} menit`:''].join(',')}).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h+b],{type:'text/csv'}));a.download='log-blending.csv';a.click()};
+
+// tema
+$('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark'};
+calc();
+</script>
+</body>
+</html>
